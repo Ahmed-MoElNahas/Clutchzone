@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <title>Clutchzone Store</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    /* إضافات خفيفة للـ Modals وحالات المخزون بنفس ثيم الموقع */
+    .stock-tag {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 8px;
+      display: inline-block;
+      margin-bottom: 12px;
+    }
+    .stock-in { background: rgba(79, 209, 161, 0.14); color: #4fd1a1; border: 1px solid rgba(79, 209, 161, 0.35); }
+    .stock-out { background: rgba(238, 98, 107, 0.16); color: #ff8a93; border: 1px solid rgba(238, 98, 107, 0.4); }
+
+    .cart-toast.error { border-color: #ff5c6c; }
+    .cart-toast.error .cart-toast-icon { background-color: #ff5c6c; color: #ffffff; }
+
+    .nav-pill-btn {
+      background: transparent;
+      border: 1.5px solid #334155;
+      color: #ffffff;
+      padding: 6px 14px;
+      border-radius: 14px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 15px;
+      transition: all 0.2s ease;
+    }
+    .nav-pill-btn:hover { border-color: #ee626b; color: #ee626b; }
+    .admin-link-btn {
+      background: rgba(79, 209, 161, 0.15) !important;
+      border: 1px solid #4fd1a1 !important;
+      color: #4fd1a1 !important;
+      padding: 6px 14px !important;
+      border-radius: 14px !important;
+    }
+
+    /* Modals */
+    .cz-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 10, 20, 0.8);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+      padding: 20px;
+    }
+    .cz-modal-backdrop.open { display: flex; }
+    .cz-modal {
+      background: #0f172a;
+      border: 1.5px solid #1e293b;
+      border-radius: 24px;
+      width: 100%;
+      max-width: 440px;
+      padding: 28px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75);
+      position: relative;
+      color: #ffffff;
+    }
+    .cz-modal h3 { margin: 0 0 6px; font-size: 28px; }
+    .cz-modal p.sub { margin: 0 0 18px; color: #94a3b8; font-size: 15px; }
+    .cz-close {
+      position: absolute;
+      top: 18px;
+      right: 20px;
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-size: 24px;
+      cursor: pointer;
+    }
+    .cz-close:hover { color: #ee626b; }
+    .cz-field { margin-bottom: 14px; }
+    .cz-field label { display: block; font-size: 14px; color: #94a3b8; margin-bottom: 5px; }
+    .cz-field input {
+      width: 100%;
+      box-sizing: border-box;
+      background: #0b1220;
+      border: 1.5px solid #22345c;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 16px;
+      outline: none;
+    }
+    .cz-field input:focus { border-color: #ee626b; }
+    .cz-msg-err { color: #ff8a93; font-size: 14px; margin-bottom: 10px; display: none; }
+    .demo-creds {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #0b1220;
+      border: 1px dashed #334155;
+      font-size: 13px;
+      color: #94a3b8;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .demo-creds button {
+      background: #1e293b;
+      border: none;
+      color: #CBD5E1;
+      padding: 4px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 13px;
+    }
+    .demo-creds button:hover { background: #ee626b; color: #fff; }
+
+    .status-pill {
+      display: inline-block;
+      padding: 3px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      background: rgba(238, 98, 107, 0.18);
+      color: #ee626b;
+      border: 1px solid #ee626b;
+    }
+    .status-pill.Delivered { background: rgba(79, 209, 161, 0.18); color: #4fd1a1; border-color: #4fd1a1; }
+    .status-pill.Shipped { background: rgba(56, 189, 248, 0.18); color: #38bdf8; border-color: #38bdf8; }
+  </style>
+</head>
+<body id="home">
+
+  <!-- ==================== HEADER ==================== -->
+  <div class="header">
+    <img class="logo" src="material/Clutch logo.svg" onerror="this.style.display='none'" alt="Clutchzone" />
+    <div class="header-links">
+      <a href="#home">Home</a>
+      <a href="#controllers-section">Controllers</a>
+      <a href="#accessories-section">Accessories</a>
+      <a href="#pc-gaming-section">PC Games</a>
+      <a href="#vr-section">VR & Gear</a>
+      <button type="button" class="nav-pill-btn" id="track-order-btn">Track Order</button>
+      <a href="admin.html" id="admin-nav-link" class="admin-link-btn" style="display:none;">Admin Panel</a>
+      <button type="button" class="btn" id="auth-btn">Sign in</button>
+      <a class="g2-cart" href="checkout.html">
+        <span class="g2-visually-hidden">Cart</span>
+        <svg class="g2-icon" aria-hidden="true" focusable="false" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"></path><circle cx="10" cy="20.5" r="1.2"></circle><circle cx="17" cy="20.5" r="1.2"></circle></svg>
+        <span id="cart-count" class="cart-count">0</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- ==================== HERO / LANDING PAGE ==================== -->
+  <div class="landing-page">
+    <div class="landing-page-text">
+      <span id="welcome-title">Welcome to Clutchzone Store</span>
+      <p>
+        Clutchzone Store is your destination for everything you need to make the
+        most of your gaming experience. Explore a wide selection of games,
+        consoles, controllers, headsets, and accessories for every kind of
+        player, from casual fans to competitive gamers. Whether you are
+        upgrading your setup, searching for your next favorite game, or looking
+        for the perfect gift, our store makes it easy to find quality gear,
+        discover something new, and get ready for your next adventure.
+      </p>
+      <div class="landing-page-search">
+        <input id="search-input" placeholder="Search controllers, headsets, games..." />
+        <button type="button" class="btn" id="search-btn">Search</button>
+      </div>
+    </div>
+    <div class="landing-page-image">
+      <img src="material/Gemini_Generated_Image_viloqtviloqtvilo.png" alt="Gaming Setup" />
+    </div>
+  </div>
+
+  <!-- ==================== SEARCH RESULTS SECTION (DYNAMIC) ==================== -->
+  <div class="products-section" id="search-results-section" style="display: none;">
+    <div class="section-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+      <div>
+        <span class="badge" style="position: static; margin-bottom: 10px; display: inline-block;">Search Results</span>
+        <h2 class="section-title" id="search-results-title" style="text-align: left; margin: 0;">Results</h2>
+      </div>
+      <button type="button" class="nav-pill-btn" id="clear-search-btn">✕ Clear Search</button>
+    </div>
+    <div class="products-grid" id="search-grid"></div>
+  </div>
+
+  <!-- ==================== SHOP BY CATEGORY ==================== -->
+  <div class="categories-section">
+    <h2 class="section-title">Shop by Category</h2>
+    <div class="categories-grid">
+      <a href="#controllers-section" class="category-card-link">
+        <div class="category-card">
+          <div class="cat-icon">🎮</div>
+          <h3>Pro Controllers</h3>
+          <p>DualSense, Victrix & 8BitDo</p>
+          <span class="card-btn-hint">View Controllers ↓</span>
+        </div>
+      </a>
+      <a href="#accessories-section" class="category-card-link">
+        <div class="category-card">
+          <div class="cat-icon">🎧</div>
+          <h3>Accessories</h3>
+          <p>Headsets, Mice & Pro Audio</p>
+          <span class="card-btn-hint">View Headsets ↓</span>
+        </div>
+      </a>
+      <a href="#pc-gaming-section" class="category-card-link">
+        <div class="category-card">
+          <div class="cat-icon">🖥️</div>
+          <h3>PC Gaming</h3>
+          <p>Top Hits & Digital Keys</p>
+          <span class="card-btn-hint">View Games ↓</span>
+        </div>
+      </a>
+      <a href="#vr-section" class="category-card-link">
+        <div class="category-card">
+          <div class="cat-icon">🕶️</div>
+          <h3>VR & Gear</h3>
+          <p>Sim Wheels & 3D Headsets</p>
+          <span class="card-btn-hint">View VR Gear ↓</span>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <!-- ==================== 1. PRO CONTROLLERS ==================== -->
+  <div class="products-section" id="controllers-section">
+    <div class="section-header">
+      <div>
+        <span class="badge" style="position: static; margin-bottom: 10px; display: inline-block;">Official Hardware</span>
+        <h2 class="section-title" style="text-align: left; margin: 0;">PlayStation & Pro Controllers</h2>
+      </div>
+    </div>
+    <div class="products-grid" id="controllers-grid"></div>
+  </div>
+
+  <!-- ==================== 2. ACCESSORIES ==================== -->
+  <div class="products-section" id="accessories-section">
+    <div class="section-header">
+      <div>
+        <span class="badge" style="position: static; margin-bottom: 10px; display: inline-block;">Pro Audio</span>
+        <h2 class="section-title" style="text-align: left; margin: 0;">Gaming Headsets & Audio Gear</h2>
+      </div>
+    </div>
+    <div class="products-grid" id="accessories-grid"></div>
+  </div>
+
+  <!-- ==================== 3. PC GAMING ==================== -->
+  <div class="products-section" id="pc-gaming-section">
+    <div class="section-header">
+      <div>
+        <span class="badge" style="position: static; margin-bottom: 10px; display: inline-block;">Digital Keys</span>
+        <h2 class="section-title" style="text-align: left; margin: 0;">PC Gaming & Digital Editions</h2>
+      </div>
+    </div>
+    <div class="products-grid" id="pc-games-grid"></div>
+  </div>
+
+  <!-- ==================== 4. VR & SIM RACING GEAR ==================== -->
+  <div class="products-section" id="vr-section">
+    <div class="section-header">
+      <div>
+        <span class="badge" style="position: static; margin-bottom: 10px; display: inline-block;">Simulation & VR</span>
+        <h2 class="section-title" style="text-align: left; margin: 0;">Virtual Reality & Sim Racing Gear</h2>
+      </div>
+    </div>
+    <div class="products-grid" id="vr-gear-grid"></div>
+  </div>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="footer">
+    <div class="footer-container">
+      <div class="footer-col brand-col" id="about">
+        <img class="logo" src="material/Clutch logo.svg" onerror="this.style.display='none'" alt="Clutchzone" />
+        <p>Your ultimate portal for top-tier gaming hardware, accessories, and titles.</p>
+      </div>
+      <div class="footer-col newsletter-col" id="contact">
+        <h4>Stay in the Zone</h4>
+        <p>Subscribe for exclusive drops and member-only discounts.</p>
+        <div class="newsletter-box">
+          <input type="email" placeholder="Enter your email..." />
+          <button class="btn" type="button" onclick="showToast('Subscribed successfully!', false)">Join</button>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 Clutchzone Store. All Rights Reserved.</p>
+    </div>
+  </footer>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="cart-toast" class="cart-toast" role="status" aria-live="polite">
+    <span class="cart-toast-icon" id="toast-icon" aria-hidden="true">✓</span>
+    <span id="toast-text">Added successfully !</span>
+  </div>
+
+  <!-- ==================== LOGIN MODAL ==================== -->
+  <div class="cz-modal-backdrop" id="login-modal">
+    <div class="cz-modal">
+      <button type="button" class="cz-close" onclick="closeModal('login-modal')">&times;</button>
+      <h3>Sign In</h3>
+      <p class="sub">Access your Clutchzone account or Admin dashboard.</p>
+      <form id="login-form">
+        <div class="cz-field">
+          <label for="login-user">Username</label>
+          <input id="login-user" required placeholder="gamer or admin" />
+        </div>
+        <div class="cz-field">
+          <label for="login-pass">Password</label>
+          <input id="login-pass" type="password" required placeholder="••••••" />
+        </div>
+        <p class="cz-msg-err" id="login-err">Invalid username or password!</p>
+        <button type="submit" class="btn" style="width:100%; padding:11px; font-size:17px;">Login</button>
+      </form>
+      <div class="demo-creds">
+        <span>Quick Fill:</span>
+        <div>
+          <button type="button" onclick="fillLogin('gamer','123')">Customer (gamer)</button>
+          <button type="button" onclick="fillLogin('admin','123')">Admin (admin)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ORDER STATUS MODAL ==================== -->
+  <div class="cz-modal-backdrop" id="order-modal">
+    <div class="cz-modal" style="max-width: 500px;">
+      <button type="button" class="cz-close" onclick="closeModal('order-modal')">&times;</button>
+      <h3>Check Order Status</h3>
+      <p class="sub">Enter your Order ID (e.g., CZ-1001) to track your shipment.</p>
+      <div style="display:flex; gap:10px; margin-bottom:16px;">
+        <input id="track-order-input" placeholder="CZ-1001" style="flex:1; background:#0b1220; border:1.5px solid #22345c; color:#fff; padding:10px 16px; border-radius:14px; font-family:inherit; font-size:16px; outline:none;" />
+        <button type="button" class="btn" id="check-status-btn">Track</button>
+      </div>
+      <div id="order-status-result" style="font-size:15px; color:#CBD5E1;"></div>
+    </div>
+  </div>
+
+  <!-- ربط ملف الـ Backend -->
+  <script src="backend.js"></script>
+  <script>
+    const cartToast = document.getElementById('cart-toast');
+    const toastText = document.getElementById('toast-text');
+    const toastIcon = document.getElementById('toast-icon');
+    const cartCountEl = document.getElementById('cart-count');
+    let toastTimer;
+
+    function showToast(message, isError = false) {
+      clearTimeout(toastTimer);
+      toastText.textContent = message;
+      toastIcon.textContent = isError ? '!' : '✓';
+      cartToast.classList.toggle('error', isError);
+      cartToast.classList.add('show');
+      toastTimer = setTimeout(() => {
+        cartToast.classList.remove('show');
+      }, 2200);
+    }
+
+    function refreshCartBadge() {
+      cartCountEl.textContent = ClutchDB.getCartCount();
+    }
+
+    // توليد كارت المنتج من الداتابيز بنفس التصميم الأصلي
+    function buildProductCard(p) {
+      const inStock = p.stock > 0;
+      const btnLabel = inStock ? (p.isGame ? 'Buy Digital Key' : 'Add to Cart') : 'Out of Stock';
+      return `
+        <div class="product-card ${p.isGame ? 'game-card' : ''}">
+          <span class="badge">${p.badge}</span>
+          <div class="product-img-box ${p.isGame ? 'game-img-box' : ''}">
+            <img src="${p.img}" onerror="this.onerror=null;this.src='${p.fallback}';" alt="${p.name}" />
+          </div>
+          <div class="product-info">
+            <span class="product-cat">${p.platform}</span>
+            <h4>${p.name}</h4>
+            <p class="product-specs">${p.features}</p>
+            <div>
+              <span class="stock-tag ${inStock ? 'stock-in' : 'stock-out'}">
+                ${inStock ? `In Stock (${p.stock})` : 'Out of Stock'}
+              </span>
+            </div>
+            <div class="product-price">
+              <span class="price">$${p.price.toFixed(2)}</span>
+              ${p.oldPrice ? `<span class="old-price">$${p.oldPrice.toFixed(2)}</span>` : ''}
+            </div>
+            <button type="button" class="btn product-btn" onclick="handleAddProduct(${p.id})"
+              style="${!inStock ? 'background-color:#334155; color:#94a3b8;' : ''}">
+              ${btnLabel}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAllSections() {
+      const map = {
+        'controllers': 'controllers-grid',
+        'accessories': 'accessories-grid',
+        'pc-games': 'pc-games-grid',
+        'vr-gear': 'vr-gear-grid'
+      };
+      for (const [cat, gridId] of Object.entries(map)) {
+        const items = ClutchDB.getProductsByCategory(cat);
+        document.getElementById(gridId).innerHTML = items.map(buildProductCard).join('');
+      }
+    }
+
+    function handleAddProduct(productId) {
+      const res = ClutchDB.addToCart(productId, 1);
+      if (!res.success) {
+        showToast(res.message, true);
+        return;
+      }
+      refreshCartBadge();
+      cartCountEl.classList.remove('bump');
+      void cartCountEl.offsetWidth;
+      cartCountEl.classList.add('bump');
+      showToast(res.message, false);
+    }
+
+    // ================= SEARCH LOGIC =================
+    const searchInput = document.getElementById('search-input');
+    const searchSection = document.getElementById('search-results-section');
+    const searchGrid = document.getElementById('search-grid');
+    const searchTitle = document.getElementById('search-results-title');
+
+    function runSearch() {
+      const keyword = searchInput.value.trim();
+      if (!keyword) {
+        searchSection.style.display = 'none';
+        return;
+      }
+      const matches = ClutchDB.searchProducts(keyword);
+      searchTitle.textContent = `Results for "${keyword}" (${matches.length})`;
+      searchGrid.innerHTML = matches.length
+        ? matches.map(buildProductCard).join('')
+        : '<p style="color:#94a3b8; font-size:18px;">No products matched your search.</p>';
+      searchSection.style.display = 'block';
+      searchSection.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    document.getElementById('search-btn').addEventListener('click', runSearch);
+    searchInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') runSearch(); });
+    document.getElementById('clear-search-btn').addEventListener('click', () => {
+      searchInput.value = '';
+      searchSection.style.display = 'none';
+    });
+
+    // ================= AUTH / LOGIN MODAL =================
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function fillLogin(u, p) {
+      document.getElementById('login-user').value = u;
+      document.getElementById('login-pass').value = p;
+    }
+
+    function updateAuthUI() {
+      const user = ClutchDB.getCurrentUser();
+      const authBtn = document.getElementById('auth-btn');
+      const adminLink = document.getElementById('admin-nav-link');
+      const welcomeTitle = document.getElementById('welcome-title');
+
+      if (user) {
+        authBtn.textContent = `Logout (${user.username})`;
+        welcomeTitle.textContent = `Welcome back, ${user.fullName}`;
+        adminLink.style.display = user.role === 'admin' ? 'inline-block' : 'none';
+      } else {
+        authBtn.textContent = 'Sign in';
+        welcomeTitle.textContent = 'Welcome to Clutchzone Store';
+        adminLink.style.display = 'none';
+      }
+    }
+
+    document.getElementById('auth-btn').addEventListener('click', () => {
+      if (ClutchDB.getCurrentUser()) {
+        ClutchDB.logout();
+        updateAuthUI();
+        showToast('Logged out successfully!', false);
+      } else {
+        document.getElementById('login-err').style.display = 'none';
+        openModal('login-modal');
+      }
+    });
+
+    document.getElementById('login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const u = document.getElementById('login-user').value;
+      const p = document.getElementById('login-pass').value;
+      const res = ClutchDB.login(u, p);
+      if (!res.success) {
+        const errEl = document.getElementById('login-err');
+        errEl.textContent = res.message;
+        errEl.style.display = 'block';
+        return;
+      }
+      closeModal('login-modal');
+      updateAuthUI();
+      showToast(`Welcome, ${res.user.fullName}!`, false);
+    });
+
+    // ================= TRACK ORDER STATUS =================
+    function renderOrdersList(specificOrder = null) {
+      const box = document.getElementById('order-status-result');
+      const list = specificOrder ? [specificOrder] : ClutchDB.getOrders();
+      if (!list.length) {
+        box.innerHTML = '<p style="color:#94a3b8;">No orders found yet. Place an order from Checkout first!</p>';
+        return;
+      }
+      box.innerHTML = list.map(o => `
+        <div style="background:#0b1220; border:1px solid #1e293b; border-radius:16px; padding:14px; margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <strong style="font-size:18px; color:#fff;">${o.orderId}</strong>
+            <span class="status-pill ${o.status}">${o.status}</span>
+          </div>
+          <div style="color:#94a3b8; font-size:14px;">
+            Customer: ${o.fullName} • Total: <strong style="color:#fff;">$${o.total.toFixed(2)}</strong> (${o.paymentMethod.toUpperCase()})
+          </div>
+          <div style="color:#64748b; font-size:13px; margin-top:4px;">
+            Items: ${o.items.map(i => `${i.name} (x${i.quantity})`).join(', ')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('track-order-btn').addEventListener('click', () => {
+      document.getElementById('track-order-input').value = '';
+      renderOrdersList();
+      openModal('order-modal');
+    });
+
+    document.getElementById('check-status-btn').addEventListener('click', () => {
+      const id = document.getElementById('track-order-input').value;
+      if (!id.trim()) { renderOrdersList(); return; }
+      const found = ClutchDB.getOrderById(id);
+      if (!found) {
+        document.getElementById('order-status-result').innerHTML =
+          `<p style="color:#ff8a93;">Order "${id}" not found.</p>`;
+      } else {
+        renderOrdersList(found);
+      }
+    });
+
+    // تشغيل الصفحة عند التحميل
+    renderAllSections();
+    refreshCartBadge();
+    updateAuthUI();
+  </script>
+</body>
+</html>

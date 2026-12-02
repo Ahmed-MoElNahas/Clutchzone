@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout | Clutchzone Store</title>
+<link rel="icon" type="image/png" href="logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b1630; --panel:#101f3f; --field:#0b1630; --line:#22345c;
+  --text:#ffffff; --muted:#9fb0d0; --accent:#f25c66; --accent-d:#d9444f; --ok:#4fd1a1;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Rajdhani',system-ui,sans-serif;font-size:18px;line-height:1.5}
+a{color:inherit;text-decoration:none}
+header{display:flex;align-items:center;justify-content:space-between;padding:20px 5vw}
+.logo img{height:70px;display:block}
+.logo span{font-weight:700;font-size:26px;letter-spacing:1px}
+nav{display:flex;align-items:center;gap:30px;font-weight:600;font-size:20px}
+nav .btn-sm{background:var(--accent);padding:6px 20px;border-radius:30px;font-size:17px;font-weight:600}
+main{max-width:1180px;margin:0 auto;padding:10px 5vw 80px}
+h1{font-size:clamp(36px,5vw,56px);line-height:1.1;margin-bottom:6px}
+.sub{color:var(--muted);margin-bottom:34px}
+.grid{display:grid;grid-template-columns:1.4fr 1fr;gap:32px;align-items:start}
+.card{background:var(--panel);border-radius:28px;padding:30px 32px;margin-bottom:24px;border:1px solid #1b2d52}
+.card h2{font-size:26px;margin-bottom:18px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field{margin-bottom:16px}
+label{display:block;font-size:16px;color:var(--muted);margin-bottom:5px}
+input,select{width:100%;background:var(--field);border:1.5px solid var(--line);color:var(--text);
+  font:inherit;padding:11px 18px;border-radius:30px;outline:none;transition:border-color .2s}
+input::placeholder{color:#5f719a}
+input:focus,select:focus{border-color:var(--accent)}
+input.bad{border-color:#ff8a8a}
+.err{color:#ff9a9a;font-size:15px;margin:4px 0 0 16px;display:none}
+.field.invalid .err{display:block}
+.opt{display:flex;align-items:center;gap:14px;border:1.5px solid var(--line);border-radius:20px;
+  padding:14px 18px;margin-bottom:12px;cursor:pointer;transition:border-color .2s,background .2s}
+.opt:hover{border-color:#3a5189}
+.opt:has(input:checked){border-color:var(--accent);background:rgba(242,92,102,.08)}
+.opt input{width:auto;accent-color:var(--accent);margin:0}
+.opt b{font-weight:600;font-size:19px}
+.opt small{display:block;color:var(--muted);font-size:15px;line-height:1.3}
+.opt .price{margin-left:auto;font-weight:600}
+#card-fields{margin-top:18px}
+.summary{position:sticky;top:20px}
+.item{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.thumb{width:54px;height:54px;border-radius:16px;background:linear-gradient(135deg,#1c3566,#0d1a38);
+  display:grid;place-items:center;font-weight:700;font-size:22px;color:var(--accent);flex:none}
+.item .name{font-weight:600;line-height:1.2}
+.item .meta{color:var(--muted);font-size:14px}
+.item .amt{margin-left:auto;font-weight:600;text-align:right}
+.qty{display:inline-flex;align-items:center;gap:8px;margin-top:4px}
+.qty button{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);background:none;color:var(--text);
+  font:inherit;line-height:1;cursor:pointer}
+.qty button:hover{border-color:var(--accent)}
+.rm-btn{background:none;border:none;color:#ff8a93;font-size:13px;cursor:pointer;margin-left:8px;font-family:inherit}
+.rm-btn:hover{text-decoration:underline}
+.promo{display:flex;margin:18px 0}
+.promo input{border-radius:30px 0 0 30px;border-right:0}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:30px;font:inherit;font-weight:600;cursor:pointer;
+  padding:11px 24px;transition:background .2s;display:inline-block}
+.btn:hover{background:var(--accent-d)}
+.promo .btn{border-radius:0 30px 30px 0;padding:11px 22px}
+.line{display:flex;justify-content:space-between;color:var(--muted);padding:4px 0}
+.line.total{color:var(--text);font-size:26px;font-weight:700;border-top:1px solid var(--line);margin-top:10px;padding-top:14px}
+.line.disc{color:var(--ok)}
+.pay{width:100%;margin-top:18px;font-size:21px;padding:14px}
+.note{color:var(--muted);font-size:15px;text-align:center;margin-top:12px}
+.stock-warn{color:#ff9a9a;font-size:14px;margin-top:8px;min-height:20px}
+#done{display:none;text-align:center;padding:70px 20px;max-width:600px;margin:0 auto}
+#done .tick{width:84px;height:84px;border-radius:50%;background:var(--ok);color:#0b1630;font-weight:700;display:grid;place-items:center;
+  margin:0 auto 20px;font-size:44px}
+.order-badge{display:inline-block;background:#101f3f;border:1.5px solid var(--accent);color:#fff;padding:8px 22px;border-radius:16px;font-size:22px;font-weight:700;margin:12px 0}
+#done p{color:var(--muted);margin:8px 0 26px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.summary{position:static}nav a:not(.btn-sm){display:none}.row{grid-template-columns:1fr}}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="index.html">
+    <img src="material/Clutch logo.svg" alt="Clutchzone" onerror="this.outerHTML='<span>CLUTCHZONE</span>'">
+  </a>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="index.html#controllers-section">Controllers</a>
+    <a href="index.html#accessories-section">Accessories</a>
+    <a href="index.html#pc-gaming-section">PC Games</a>
+    <a class="btn-sm" id="nav-user-badge" href="index.html">Back to Store</a>
+  </nav>
+</header>
+
+<main id="page">
+  <h1>Checkout</h1>
+  <p class="sub">Review your gear, add your details, and you're ready to play.</p>
+
+  <form class="grid" id="form" novalidate>
+    <div>
+      <section class="card">
+        <h2>Contact</h2>
+        <div class="row">
+          <div class="field"><label for="name">Full name</label><input id="name" required placeholder="Ahmed Mohamed"><p class="err">Enter your full name (at least 3 chars).</p></div>
+          <div class="field"><label for="phone">Phone number</label><input id="phone" required inputmode="tel" placeholder="01XXXXXXXXX"><p class="err">Enter a valid phone number.</p></div>
+        </div>
+        <div class="field"><label for="email">Email</label><input id="email" type="email" required placeholder="you@example.com"><p class="err">Enter a valid email address.</p></div>
+      </section>
+
+      <section class="card">
+        <h2>Delivery address</h2>
+        <div class="field"><label for="addr">Street address</label><input id="addr" required placeholder="Building, street, area"><p class="err">Enter your street address.</p></div>
+        <div class="row">
+          <div class="field"><label for="city">City</label>
+            <select id="city" required>
+              <option value="">Select city</option>
+              <option>Cairo</option>
+              <option>Giza</option>
+              <option>Alexandria</option>
+              <option>Faiyum</option>
+              <option>Mansoura</option>
+              <option>Tanta</option>
+              <option>Other</option>
+            </select><p class="err">Choose your city.</p></div>
+          <div class="field"><label for="zip">Postal code (optional)</label><input id="zip" placeholder="63511"></div>
+        </div>
+        <label style="margin-top:6px">Shipping method</label>
+        <label class="opt"><input type="radio" name="ship" value="5" checked>
+          <span><b>Standard</b><small>3–5 business days</small></span><span class="price">$5.00</span></label>
+        <label class="opt"><input type="radio" name="ship" value="15">
+          <span><b>Express</b><small>Next business day</small></span><span class="price">$15.00</span></label>
+      </section>
+
+      <section class="card">
+        <h2>Payment</h2>
+        <label class="opt"><input type="radio" name="pay" value="card" checked>
+          <span><b>Credit / debit card</b><small>Visa, Mastercard, Meeza</small></span></label>
+        <label class="opt"><input type="radio" name="pay" value="cod">
+          <span><b>Cash on delivery</b><small>Pay when your order arrives</small></span></label>
+        <div id="card-fields">
+          <div class="field"><label for="cnum">Card number</label><input id="cnum" inputmode="numeric" maxlength="19" placeholder="0000 0000 0000 0000"><p class="err">Enter a 16-digit card number.</p></div>
+          <div class="row">
+            <div class="field"><label for="exp">Expiry</label><input id="exp" inputmode="numeric" maxlength="5" placeholder="MM/YY"><p class="err">Use the MM/YY format.</p></div>
+            <div class="field"><label for="cvv">CVV</label><input id="cvv" inputmode="numeric" maxlength="4" placeholder="123"><p class="err">Enter the 3 or 4 digit code.</p></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="card summary">
+      <h2>Your order</h2>
+      <div id="items"></div>
+      <div class="stock-warn" id="stock-warn"></div>
+      <div class="promo"><input id="code" placeholder="Promo code (try CLUTCH10)"><button type="button" class="btn" id="apply">Apply</button></div>
+      <div class="line"><span>Subtotal</span><span id="sub">$0.00</span></div>
+      <div class="line disc" id="discRow" style="display:none"><span>Discount (10%)</span><span id="disc"></span></div>
+      <div class="line"><span>Shipping</span><span id="shipAmt">$0.00</span></div>
+      <div class="line total"><span>Total</span><span id="total">$0.00</span></div>
+      <button class="btn pay" type="submit" id="submit-order-btn">Place order</button>
+      <p class="note">Your payment details are encrypted and never stored.</p>
+    </aside>
+  </form>
+</main>
+
+<section id="done">
+  <div class="tick">✓</div>
+  <h1>Order confirmed!</h1>
+  <div class="order-badge" id="doneOrderId">Order #CZ-1001</div>
+  <p id="doneMsg"></p>
+  <a class="btn" href="index.html">Back to Store &amp; Track Order</a>
+</section>
+
+<!-- ربط ملف الـ Backend -->
+<script src="backend.js"></script>
+<script>
+let discount = 0;
+let currentTotals = { subtotal: 0, discount: 0, shippingCost: 0, total: 0 };
+
+const $ = id => document.getElementById(id);
+const fmt = n => '$' + Number(n).toFixed(2);
+
+// ملء بيانات المستخدم تلقائيًا لو عامل تسجيل دخول
+const currentUser = ClutchDB.getCurrentUser();
+if (currentUser) {
+  $('nav-user-badge').textContent = `Hi, ${currentUser.username}`;
+  $('name').value = currentUser.fullName || '';
+  $('email').value = currentUser.email || '';
+}
+
+function render() {
+  const cart = ClutchDB.getCart();
+  $('stock-warn').textContent = '';
+
+  if (!cart.length) {
+    $('items').innerHTML = `
+      <div style="padding:20px 0; text-align:center;">
+        <p class="meta" style="margin-bottom:14px;">Your cart is currently empty.</p>
+        <a class="btn" href="index.html" style="padding:8px 18px; font-size:15px;">Browse Products</a>
+      </div>`;
+  } else {
+    $('items').innerHTML = cart.map(c => `
+      <div class="item">
+        <div class="thumb">${c.name[0]}</div>
+        <div>
+          <div class="name">${c.name}</div>
+          <div class="meta">${c.platform} • Stock: ${c.stock}</div>
+          <div class="qty">
+            <button type="button" onclick="chg(${c.productId}, -1)" aria-label="Decrease">−</button>
+            <span>${c.quantity}</span>
+            <button type="button" onclick="chg(${c.productId}, 1)" aria-label="Increase">+</button>
+            <button type="button" class="rm-btn" onclick="rm(${c.productId})">Remove</button>
+          </div>
+        </div>
+        <div class="amt">${fmt(c.price * c.quantity)}</div>
+      </div>`).join('');
+  }
+  totals();
+}
+
+function chg(productId, delta) {
+  const res = ClutchDB.updateCartQuantity(productId, delta);
+  if (!res.success && res.message) {
+    $('stock-warn').textContent = res.message;
+    return;
+  }
+  render();
+}
+
+function rm(productId) {
+  ClutchDB.removeCartItem(productId);
+  render();
+}
+
+function totals() {
+  const cart = ClutchDB.getCart();
+  const sub = cart.reduce((s, c) => s + c.price * c.quantity, 0);
+  const d = +(sub * discount).toFixed(2);
+  const ship = cart.length ? +document.querySelector('[name=ship]:checked').value : 0;
+  const total = +(sub - d + ship).toFixed(2);
+
+  currentTotals = { subtotal: +sub.toFixed(2), discount: d, shippingCost: ship, total };
+
+  $('sub').textContent = fmt(sub);
+  $('discRow').style.display = d > 0 ? 'flex' : 'none';
+  $('disc').textContent = '− ' + fmt(d);
+  $('shipAmt').textContent = fmt(ship);
+  $('total').textContent = fmt(total);
+}
+
+$('apply').onclick = () => {
+  if ($('code').value.trim().toUpperCase() === 'CLUTCH10') {
+    discount = 0.10;
+    $('code').classList.remove('bad');
+  } else {
+    discount = 0;
+    $('code').classList.add('bad');
+  }
+  totals();
+};
+
+document.querySelectorAll('[name=ship]').forEach(r => r.onchange = totals);
+document.querySelectorAll('[name=pay]').forEach(r => r.onchange = () => {
+  $('card-fields').style.display = document.querySelector('[name=pay]:checked').value === 'card' ? 'block' : 'none';
+});
+
+$('cnum').oninput = e => e.target.value = e.target.value.replace(/\D/g, '').slice(0, 16).replace(/(.{4})/g, '$1 ').trim();
+$('exp').oninput = e => {
+  let v = e.target.value.replace(/\D/g, '').slice(0, 4);
+  e.target.value = v.length > 2 ? v.slice(0, 2) + '/' + v.slice(2) : v;
+};
+$('cvv').oninput = e => e.target.value = e.target.value.replace(/\D/g, '');
+
+const rules = {
+  name: v => v.trim().length >= 3,
+  phone: v => /^[0-9+\s-]{10,15}$/.test(v),
+  email: v => /^\S+@\S+\.\S+$/.test(v),
+  addr: v => v.trim().length >= 6,
+  city: v => !!v,
+  cnum: v => v.replace(/\s/g, '').length === 16,
+  exp: v => /^(0[1-9]|1[0-2])\/\d{2}$/.test(v),
+  cvv: v => /^\d{3,4}$/.test(v)
+};
+
+$('form').onsubmit = e => {
+  e.preventDefault();
+  const cart = ClutchDB.getCart();
+  if (!cart.length) {
+    $('stock-warn').textContent = 'Your cart is empty! Add products first.';
+    return;
+  }
+
+  const payMethod = document.querySelector('[name=pay]:checked').value;
+  const isCard = payMethod === 'card';
+  let ok = true, first = null;
+
+  for (const id in rules) {
+    if (!isCard && ['cnum', 'exp', 'cvv'].includes(id)) continue;
+    const el = $(id), good = rules[id](el.value);
+    el.closest('.field').classList.toggle('invalid', !good);
+    if (!good) { ok = false; first = first || el; }
+  }
+
+  if (!ok) {
+    first.focus();
+    return;
+  }
+
+  const shipRadio = document.querySelector('[name=ship]:checked');
+  const shippingMethod = shipRadio.value === '15' ? 'Express' : 'Standard';
+  const cardLast4 = isCard ? $('cnum').value.replace(/\s/g, '').slice(-4) : null;
+
+  // حفظ الطلب وخصم المخزون في الداتابيز
+  const result = ClutchDB.placeOrder({
+    fullName: $('name').value.trim(),
+    phone: $('phone').value.trim(),
+    email: $('email').value.trim(),
+    address: $('addr').value.trim(),
+    city: $('city').value,
+    shippingMethod,
+    paymentMethod: payMethod,
+    cardLast4,
+    subtotal: currentTotals.subtotal,
+    discount: currentTotals.discount,
+    shippingCost: currentTotals.shippingCost,
+    total: currentTotals.total
+  });
+
+  if (!result.success) {
+    $('stock-warn').textContent = result.message;
+    return;
+  }
+
+  $('doneOrderId').textContent = `Order ID: ${result.order.orderId}`;
+  $('doneMsg').textContent = `Thanks, ${result.order.fullName}. Your order (${fmt(result.order.total)}) has been saved and product stock was updated. Confirmation sent to ${result.order.email}.`;
+  $('page').style.display = 'none';
+  $('done').style.display = 'block';
+  window.scrollTo(0, 0);
+};
+
+render();
+</script>
+</body>
+</html>

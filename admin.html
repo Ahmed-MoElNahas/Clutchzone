@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard | Clutchzone Store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #0f172a;
+      --card: #131f38;
+      --line: #1e293b;
+      --text: #ffffff;
+      --muted: #94a3b8;
+      --accent: #ee626b;
+      --accent-hover: #f2858c;
+      --ok: #4fd1a1;
+      --warn: #fbbf24;
+      --info: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 17px;
+      line-height: 1.5;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    /* Header */
+    .header {
+      background-color: var(--panel);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 5vw;
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-size: 24px; font-weight: 700; }
+    .brand span.tag {
+      font-size: 12px;
+      background: rgba(79, 209, 161, 0.15);
+      color: var(--ok);
+      border: 1px solid var(--ok);
+      padding: 2px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .nav-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+    .btn {
+      background-color: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 15px;
+      transition: 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { background-color: var(--accent-hover); transform: translateY(-1px); }
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid #334155;
+      color: #CBD5E1;
+    }
+    .btn-outline:hover { border-color: var(--accent); color: #fff; background: transparent; }
+    .btn-ok { background: var(--ok); color: #0b1220; }
+    .btn-ok:hover { background: #6ee7b7; }
+    .btn-sm { padding: 5px 12px; font-size: 14px; border-radius: 9px; }
+
+    /* Login Gate */
+    #login-gate {
+      max-width: 420px;
+      margin: 80px auto;
+      background: var(--panel);
+      border: 1.5px solid var(--line);
+      border-radius: 24px;
+      padding: 32px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+    #login-gate h2 { font-size: 30px; margin-bottom: 6px; }
+    #login-gate p { color: var(--muted); margin-bottom: 20px; font-size: 15px; }
+
+    /* Container */
+    .container { max-width: 1280px; margin: 0 auto; padding: 28px 5vw 70px; }
+
+    /* KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+    .kpi-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 20px 22px;
+    }
+    .kpi-card small { color: var(--muted); font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .kpi-card h3 { font-size: 34px; margin-top: 4px; color: #fff; }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 12px; margin-bottom: 22px; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+    .tab-btn {
+      background: var(--panel);
+      border: 1.5px solid var(--line);
+      color: var(--muted);
+      padding: 9px 22px;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      border-color: var(--accent);
+      color: #fff;
+      background: rgba(238, 98, 107, 0.14);
+    }
+
+    /* Panels & Forms */
+    .panel-box {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .panel-header h2 { font-size: 24px; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+    .field label { display: block; font-size: 14px; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select {
+      width: 100%;
+      background: var(--bg);
+      border: 1.5px solid #22345c;
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 15px;
+      outline: none;
+    }
+    .field input:focus, .field select:focus { border-color: var(--accent); }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 760px; }
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      font-size: 15px;
+    }
+    th {
+      color: var(--muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+      background: rgba(11, 18, 32, 0.5);
+    }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+    .badge-pill {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(238, 98, 107, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(238, 98, 107, 0.4);
+    }
+    .stock-ok { color: var(--ok); font-weight: 700; }
+    .stock-zero { color: #ff8a93; font-weight: 700; }
+
+    select.status-select {
+      background: var(--bg);
+      color: #fff;
+      border: 1.5px solid #334155;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    /* Edit Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 10, 20, 0.82);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--panel);
+      border: 1.5px solid var(--line);
+      border-radius: 22px;
+      width: 100%;
+      max-width: 560px;
+      padding: 26px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--panel);
+      border: 2px solid var(--ok);
+      color: #fff;
+      padding: 12px 22px;
+      border-radius: 14px;
+      font-weight: 700;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+      opacity: 0;
+      transform: translateY(15px);
+      pointer-events: none;
+      transition: 0.25s ease;
+      z-index: 10000;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="brand">
+      <span>CLUTCHZONE</span>
+      <span class="tag">Admin Panel</span>
+    </div>
+    <div class="nav-actions">
+      <a href="index.html" class="btn btn-outline">← View Storefront</a>
+      <button type="button" class="btn btn-outline" id="reset-db-btn" title="Restore initial products and clear orders">Reset Demo Data</button>
+      <button type="button" class="btn" id="admin-logout-btn" style="display:none;">Logout</button>
+    </div>
+  </header>
+
+  <!-- Admin Login Gate (if not logged in as admin) -->
+  <section id="login-gate" style="display:none;">
+    <h2>Admin Login</h2>
+    <p>Sign in with administrator credentials to manage products and orders.</p>
+    <form id="admin-login-form">
+      <div class="field" style="margin-bottom:14px;">
+        <label for="adm-user">Username</label>
+        <input id="adm-user" required value="admin" />
+      </div>
+      <div class="field" style="margin-bottom:16px;">
+        <label for="adm-pass">Password</label>
+        <input id="adm-pass" type="password" required value="123" />
+      </div>
+      <p id="adm-err" style="color:#ff8a93; font-size:14px; margin-bottom:10px; display:none;">Invalid admin credentials!</p>
+      <button type="submit" class="btn" style="width:100%; justify-content:center; padding:11px;">Login as Admin</button>
+    </form>
+  </section>
+
+  <!-- Main Dashboard -->
+  <main class="container" id="dashboard-main" style="display:none;">
+
+    <!-- KPIs -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <small>Total Products</small>
+        <h3 id="kpi-products">0</h3>
+      </div>
+      <div class="kpi-card">
+        <small>Out of Stock Alerts</small>
+        <h3 id="kpi-out" style="color:#ff8a93;">0</h3>
+      </div>
+      <div class="kpi-card">
+        <small>Total Orders</small>
+        <h3 id="kpi-orders" style="color:#38bdf8;">0</h3>
+      </div>
+      <div class="kpi-card">
+        <small>Total Revenue</small>
+        <h3 id="kpi-revenue" style="color:#4fd1a1;">$0.00</h3>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-tab="products-tab">Products &amp; Games</button>
+      <button type="button" class="tab-btn" data-tab="orders-tab">Customer Orders</button>
+    </div>
+
+    <!-- TAB 1: PRODUCTS CRUD -->
+    <div id="products-tab">
+      <!-- Add Product Form -->
+      <div class="panel-box">
+        <div class="panel-header">
+          <h2>+ Add New Game / Product</h2>
+        </div>
+        <form id="add-product-form">
+          <div class="form-grid">
+            <div class="field">
+              <label>Product / Game Name *</label>
+              <input id="p-name" required placeholder="e.g., Spider-Man 2 PC Key" />
+            </div>
+            <div class="field">
+              <label>Category *</label>
+              <select id="p-category" required>
+                <option value="controllers">Pro Controllers</option>
+                <option value="accessories">Accessories</option>
+                <option value="pc-games">PC Gaming</option>
+                <option value="vr-gear">VR &amp; Gear</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Platform / Brand *</label>
+              <input id="p-platform" required placeholder="e.g., PS5 / PC" />
+            </div>
+            <div class="field">
+              <label>Badge</label>
+              <input id="p-badge" placeholder="e.g., Hot Deal" value="New" />
+            </div>
+            <div class="field">
+              <label>Price ($) *</label>
+              <input id="p-price" type="number" step="0.01" min="0" required placeholder="59.99" />
+            </div>
+            <div class="field">
+              <label>Stock Quantity *</label>
+              <input id="p-stock" type="number" min="0" required placeholder="10" />
+            </div>
+            <div class="field" style="grid-column: span 2;">
+              <label>Features *</label>
+              <input id="p-features" required placeholder="• Feature 1 • Feature 2 • Feature 3" />
+            </div>
+            <div class="field">
+              <label>Image Path / URL (optional)</label>
+              <input id="p-img" placeholder="material/c1.jpg.png or https://..." />
+            </div>
+          </div>
+          <div style="margin-top:16px;">
+            <button type="submit" class="btn btn-ok">+ Save Product to Database</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Products Inventory Table -->
+      <div class="panel-box">
+        <div class="panel-header">
+          <h2>All Store Products (<span id="prod-count-label">0</span>)</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Platform</th>
+                <th>Badge</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="products-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: ORDERS MANAGEMENT -->
+    <div id="orders-tab" style="display:none;">
+      <div class="panel-box">
+        <div class="panel-header">
+          <h2>Customer Orders &amp; Status Management</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Customer</th>
+                <th>Items</th>
+                <th>Total</th>
+                <th>Payment</th>
+                <th>Date</th>
+                <th>Order Status</th>
+              </tr>
+            </thead>
+            <tbody id="orders-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Edit Product Modal -->
+  <div class="modal-backdrop" id="edit-modal">
+    <div class="modal-card">
+      <div class="panel-header">
+        <h2>Update Product Details</h2>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeEditModal()">✕</button>
+      </div>
+      <form id="edit-product-form">
+        <input type="hidden" id="edit-id" />
+        <div class="form-grid">
+          <div class="field">
+            <label>Name</label>
+            <input id="edit-name" required />
+          </div>
+          <div class="field">
+            <label>Category</label>
+            <select id="edit-category">
+              <option value="controllers">Pro Controllers</option>
+              <option value="accessories">Accessories</option>
+              <option value="pc-games">PC Gaming</option>
+              <option value="vr-gear">VR &amp; Gear</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Platform</label>
+            <input id="edit-platform" required />
+          </div>
+          <div class="field">
+            <label>Badge</label>
+            <input id="edit-badge" />
+          </div>
+          <div class="field">
+            <label>Price ($)</label>
+            <input id="edit-price" type="number" step="0.01" min="0" required />
+          </div>
+          <div class="field">
+            <label>Stock Quantity</label>
+            <input id="edit-stock" type="number" min="0" required />
+          </div>
+          <div class="field" style="grid-column: 1 / -1;">
+            <label>Features</label>
+            <input id="edit-features" required />
+          </div>
+        </div>
+        <div style="margin-top:18px; display:flex; gap:10px; justify-content:flex-end;">
+          <button type="button" class="btn btn-outline" onclick="closeEditModal()">Cancel</button>
+          <button type="submit" class="btn btn-ok">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast">Saved!</div>
+
+  <script src="backend.js"></script>
+  <script>
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function checkAccess() {
+      const user = ClutchDB.getCurrentUser();
+      const isAdmin = user && user.role === 'admin';
+      document.getElementById('login-gate').style.display = isAdmin ? 'none' : 'block';
+      document.getElementById('dashboard-main').style.display = isAdmin ? 'block' : 'none';
+      document.getElementById('admin-logout-btn').style.display = isAdmin ? 'inline-flex' : 'none';
+      if (isAdmin) refreshDashboard();
+    }
+
+    document.getElementById('admin-login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const u = document.getElementById('adm-user').value;
+      const p = document.getElementById('adm-pass').value;
+      const res = ClutchDB.login(u, p);
+      if (!res.success || res.user.role !== 'admin') {
+        document.getElementById('adm-err').style.display = 'block';
+        return;
+      }
+      document.getElementById('adm-err').style.display = 'none';
+      checkAccess();
+      showToast('Logged in as Admin!');
+    });
+
+    document.getElementById('admin-logout-btn').addEventListener('click', () => {
+      ClutchDB.logout();
+      checkAccess();
+    });
+
+    document.getElementById('reset-db-btn').addEventListener('click', () => {
+      if (confirm('Reset all products and orders back to initial demo state?')) {
+        ClutchDB.resetDatabase();
+        refreshDashboard();
+        showToast('Demo database reset successfully!');
+      }
+    });
+
+    // Tabs switching
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const target = btn.dataset.tab;
+        document.getElementById('products-tab').style.display = target === 'products-tab' ? 'block' : 'none';
+        document.getElementById('orders-tab').style.display = target === 'orders-tab' ? 'block' : 'none';
+      });
+    });
+
+    function refreshDashboard() {
+      const products = ClutchDB.getAllProducts();
+      const orders = ClutchDB.getOrders();
+
+      // KPIs
+      document.getElementById('kpi-products').textContent = products.length;
+      document.getElementById('kpi-out').textContent = products.filter(p => p.stock === 0).length;
+      document.getElementById('kpi-orders').textContent = orders.length;
+      const revenue = orders.reduce((sum, o) => sum + o.total, 0);
+      document.getElementById('kpi-revenue').textContent = '$' + revenue.toFixed(2);
+
+      // Products Table
+      document.getElementById('prod-count-label').textContent = products.length;
+      document.getElementById('products-tbody').innerHTML = products.map(p => `
+        <tr>
+          <td>#${p.id}</td>
+          <td><strong>${p.name}</strong></td>
+          <td>${p.category}</td>
+          <td>${p.platform}</td>
+          <td><span class="badge-pill">${p.badge}</span></td>
+          <td>$${p.price.toFixed(2)}</td>
+          <td class="${p.stock > 0 ? 'stock-ok' : 'stock-zero'}">${p.stock > 0 ? p.stock + ' in stock' : 'Out of Stock (0)'}</td>
+          <td>
+            <button type="button" class="btn btn-outline btn-sm" onclick="openEditModal(${p.id})">Edit</button>
+            <button type="button" class="btn btn-sm" onclick="deleteProduct(${p.id})">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+
+      // Orders Table
+      const statuses = ['Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled'];
+      document.getElementById('orders-tbody').innerHTML = orders.length
+        ? orders.map(o => `
+          <tr>
+            <td><strong>${o.orderId}</strong></td>
+            <td>${o.fullName}<br><small style="color:#94a3b8;">${o.phone} • ${o.address}</small></td>
+            <td>${o.items.map(i => `${i.name} (x${i.quantity})`).join('<br>')}</td>
+            <td><strong>$${o.total.toFixed(2)}</strong></td>
+            <td>${o.paymentMethod.toUpperCase()}${o.cardLast4 ? ' •••• ' + o.cardLast4 : ''}</td>
+            <td><small style="color:#94a3b8;">${o.createdAt}</small></td>
+            <td>
+              <select class="status-select" onchange="changeOrderStatus('${o.orderId}', this.value)">
+                ${statuses.map(s => `<option value="${s}" ${o.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+              </select>
+            </td>
+          </tr>
+        `).join('')
+        : '<tr><td colspan="7" style="text-align:center; color:#94a3b8; padding:24px;">No orders placed yet.</td></tr>';
+    }
+
+    // Add Product
+    document.getElementById('add-product-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      ClutchDB.adminAddProduct({
+        name: document.getElementById('p-name').value,
+        category: document.getElementById('p-category').value,
+        platform: document.getElementById('p-platform').value,
+        badge: document.getElementById('p-badge').value,
+        price: document.getElementById('p-price').value,
+        stock: document.getElementById('p-stock').value,
+        features: document.getElementById('p-features').value,
+        img: document.getElementById('p-img').value
+      });
+      e.target.reset();
+      document.getElementById('p-badge').value = 'New';
+      refreshDashboard();
+      showToast('Product added successfully!');
+    });
+
+    // Edit Product
+    function openEditModal(id) {
+      const p = ClutchDB.getAllProducts().find(item => item.id === id);
+      if (!p) return;
+      document.getElementById('edit-id').value = p.id;
+      document.getElementById('edit-name').value = p.name;
+      document.getElementById('edit-category').value = p.category;
+      document.getElementById('edit-platform').value = p.platform;
+      document.getElementById('edit-badge').value = p.badge;
+      document.getElementById('edit-price').value = p.price;
+      document.getElementById('edit-stock').value = p.stock;
+      document.getElementById('edit-features').value = p.features;
+      document.getElementById('edit-modal').classList.add('open');
+    }
+
+    function closeEditModal() {
+      document.getElementById('edit-modal').classList.remove('open');
+    }
+
+    document.getElementById('edit-product-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('edit-id').value;
+      ClutchDB.adminUpdateProduct(id, {
+        name: document.getElementById('edit-name').value,
+        category: document.getElementById('edit-category').value,
+        platform: document.getElementById('edit-platform').value,
+        badge: document.getElementById('edit-badge').value,
+        price: document.getElementById('edit-price').value,
+        stock: document.getElementById('edit-stock').value,
+        features: document.getElementById('edit-features').value
+      });
+      closeEditModal();
+      refreshDashboard();
+      showToast('Product updated!');
+    });
+
+    function deleteProduct(id) {
+      if (confirm('Delete this product from the store?')) {
+        ClutchDB.adminDeleteProduct(id);
+        refreshDashboard();
+        showToast('Product deleted!');
+      }
+    }
+
+    function changeOrderStatus(orderId, status) {
+      ClutchDB.adminUpdateOrderStatus(orderId, status);
+      showToast(`Order ${orderId} updated to ${status}`);
+    }
+
+    checkAccess();
+  </script>
+</body>
+</html>
